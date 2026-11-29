@@ -4415,6 +4415,19 @@ html.dark .ai-status.err { color: #FF9C8B; }
             }, 30000);
         }
 
+
+        // the list that is online right now, read from GitHub itself (not the cached website copy)
+        async function fetchLiveLibrary(repo, token) {
+            const res = await fetchT(`https://api.github.com/repos/${repo}/contents/data/duas.json`, { headers: ghHeaders(token) }, 30000);
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error(await ghError(res));
+            const j = await res.json();
+            if (!j || !j.content) return null;
+            const bytes = Uint8Array.from(atob(String(j.content).replace(/\s/g, '')), c => c.charCodeAt(0));
+            const lib = JSON.parse(new TextDecoder().decode(bytes));
+            return lib && Array.isArray(lib.duas) ? lib : null;
+        }
+
         async function publishToGitHub() {
             if (!adminAuthenticated) {
                 pubMsg('❌ முதலில் Admin PIN உள்ளிடவும்', 'error');
@@ -4441,6 +4454,24 @@ html.dark .ai-status.err { color: #FF9C8B; }
             btn.textContent = '⏳ வெளியிடுகிறது...';
             try {
                 const items = duasData.filter(d => !BUILTIN_IDS.has(String(d.id)));
+
+                // never wipe what another phone already published: merge with the list that is online right now
+                pubMsg('⏳ Online பட்டியலைச் சரிபார்க்கிறது...', 'info');
+                const live = await fetchLiveLibrary(repo, token);          // null when nothing is online yet
+                const have = new Set(items.map(d => String(d.id)));
+                let liveRemoved = [], liveCategories = [];
+                if (live) {
+                    live.duas.forEach(r => {
+                        if (!r || r.id === undefined || r.id === null || !r.title || !r.image) return;
+                        const id = String(r.id);
+                        if (!publishedMap[id]) publishedMap[id] = r.image;
+                        if (have.has(id) || deletedDuaIds.includes(id)) return;   // deleted here on purpose
+                        items.push({ id: r.id, title: r.title, category: r.category, description: r.description || '', image: r.image, remote: true });
+                    });
+                    liveRemoved = (live.removedBuiltin || []).map(String);
+                    liveCategories = Array.isArray(live.categories) ? live.categories : [];
+                }
+                const myCategories = categories.filter(c => !c.system && c.id !== 'all').map(c => ({ id: c.id, name: c.name, icon: c.icon }));
                 const extOf = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/svg+xml': 'svg' };
 
                 // 1) upload pictures that are not online yet
@@ -4461,8 +4492,8 @@ html.dark .ai-status.err { color: #FF9C8B; }
                 const lib = {
                     version: 1,
                     updated: new Date().toISOString(),
-                    categories: categories.filter(c => !c.system && c.id !== 'all').map(c => ({ id: c.id, name: c.name, icon: c.icon })),
-                    removedBuiltin: deletedDuaIds.filter(id => BUILTIN_IDS.has(String(id))),
+                    categories: liveCategories.filter(c => c && c.id && !myCategories.some(x => x.id === c.id)).concat(myCategories),
+                    removedBuiltin: [...new Set(deletedDuaIds.filter(id => BUILTIN_IDS.has(String(id))).concat(liveRemoved))],
                     duas: items.filter(d => publishedMap[String(d.id)]).map(d => ({
                         id: d.id, title: d.title, category: d.category, description: d.description, image: publishedMap[String(d.id)]
                     }))
