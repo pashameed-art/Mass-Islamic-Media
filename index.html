@@ -1514,7 +1514,7 @@ html.dark .category-btn.active { background: var(--chip); }
     line-height: 1.5;
     color: var(--ink-soft);
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
@@ -1873,7 +1873,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
 /* ---------- card sizes ---------- */
 .dua-grid .dua-card-title { font-size: 0.92rem; }
-.dua-grid .dua-card-desc { font-size: 0.75rem; }
+.dua-grid .dua-card-desc { font-size: 0.82rem; }
 .dua-grid .dua-card-body { padding: 0.6rem 0.7rem 0.75rem; }
 
 .dua-grid.compact { column-count: 3; column-gap: 0.6rem; padding: 0.5rem 0.75rem 1rem; }
@@ -1965,6 +1965,10 @@ html.dark .ai-status.err { color: #FF9C8B; }
 .edit-box input, .edit-box select, .edit-box textarea { width: 100%; padding: .6rem; margin-bottom: .5rem; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-card); color: var(--text-dark); font: inherit; }
 .edit-box textarea { min-height: 70px; }
 .edit-box .row { display: flex; gap: .5rem; }
+.modal-bottom .m-desc { display: block !important; -webkit-line-clamp: unset !important; overflow-y: auto; max-height: 6.2rem; font-size: 0.92rem !important; line-height: 1.6 !important; color: rgba(251,243,218,.9) !important; }
+.modal-bottom .m-title { font-size: 1.08rem !important; }
+.tagline b { color: #E4CB8B; font-weight: 700; }
+.admin-link { display:block; margin: 1.2rem auto .5rem; background:none; border:none; color: var(--ink-soft); font-size:.8rem; text-decoration: underline; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -1975,7 +1979,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
                 <button type="button" class="btn-header header-back" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><span class="header-icon"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M19.5 4.5a11.5 11.5 0 1 0 8 19.6 9.6 9.6 0 0 1-8-19.6z" fill="#E4CB8B"/><path d="M24.5 7.5l.9 2 2.1.3-1.6 1.5.4 2.1-1.8-1-1.9 1 .4-2.1-1.6-1.5 2.1-.3z" fill="#E4CB8B"/></svg></span>
                 <span>Mass Islamic Media</span>
             </h1>
-            <p class="tagline">Knowledge • Dawah • Duas</p>
+            <p class="tagline">Knowledge • Dawah • Duas • <b>v21.3</b></p>
             <div class="header-actions">
                 <button class="btn-header" id="shareAppBtn" type="button" aria-label="Share app" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.2L12 3.8l4.5 4.4"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button>
                 <button class="btn-header" id="installBtn" type="button" aria-label="Install app">
@@ -2068,7 +2072,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
                         <form class="admin-form" id="addDuaForm">
                             <div class="form-group">
-                                <label for="duaTitle">தலைப்பு (Title) *</label>
+                                <label for="duaTitle">தலைப்பு *</label>
                                 <input type="text" id="duaTitle" placeholder="எ.கா. காலை துஆ" required>
                             </div>
 
@@ -2086,7 +2090,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
                             </div>
 
                             <div class="form-group">
-                                <label for="duaDescription">விளக்கம் (Description) *</label>
+                                <label for="duaDescription">விளக்கம் *</label>
                                 <textarea id="duaDescription" placeholder="தமிழில் இரண்டு வரி விளக்கம்..." required></textarea>
                             </div>
 
@@ -2105,8 +2109,8 @@ html.dark .ai-status.err { color: #FF9C8B; }
                                 <img id="imagePreview" alt="" class="image-preview" style="display:none;visibility:hidden;opacity:0;max-width:100%;max-height:220px;object-fit:contain;">
                                 <div class="image-info" id="imageInfo"></div>
                                 <div style="margin-top:0.9rem; display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
-                                    <button type="button" class="btn-small secondary" id="aiAutoFillBtn" style="display:none;">🤖 AI Auto Fill</button>
-                                    <button type="button" class="btn-small secondary" id="aiSetupBtn">⚙️ AI Setup</button>
+                                    <button type="button" class="btn-small secondary" id="aiAutoFillBtn" style="display:none;">🤖 AI தானாக நிரப்பு</button>
+                                    <button type="button" class="btn-small secondary" id="aiSetupBtn">⚙️ AI அமைப்பு</button>
                                 </div>
                                 <div id="aiStatus" class="image-info" style="margin-top:0.5rem;"></div>
                             </div>
@@ -2186,7 +2190,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
                             </div>
 
                             <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
-                                <h4 style="margin-bottom: 1rem;">☁️ GitHub Sync</h4>
+                                <h4 style="margin-bottom: 1rem;">☁️ GitHub ஒத்திசைவு</h4>
                                 <p style="opacity: 0.7; margin-bottom: 1rem; font-size: 0.9rem;">
                                     உங்கள் GitHub repository-ல் direct upload செய்யவும்
                                 </p>
@@ -2277,13 +2281,14 @@ html.dark .ai-status.err { color: #FF9C8B; }
                         <div class="settings-item">
                             <div>
                                 <p style="font-weight: 600;" id="aboutTitle">Mass Islamic Media</p>
-                                <p style="font-size: 0.85rem; opacity: 0.7;">Version 21.3 • 30 Dec 2026</p>
+                                <p style="font-size: 0.85rem; opacity: 0.7;">பதிப்பு 21.3 • 30 Dec 2026</p>
                             </div>
                         </div>
                         <div class="settings-item" style="align-items: flex-start;">
                             <p id="onlineStatus" style="font-size: 0.85rem; line-height: 1.6; flex: 1;">Online பட்டியல் சோதிக்கப்படுகிறது...</p>
                             <button class="btn-small secondary" id="onlineRefreshBtn" type="button">மீண்டும் சோதி</button>
                         </div>
+                        <button type="button" class="admin-link" id="adminLinkBtn">நிர்வாகி பயன்முறையைத் திற</button>
                     </div>
                 </div>
             </div>
@@ -2293,8 +2298,8 @@ html.dark .ai-status.err { color: #FF9C8B; }
     <!-- PIN Protection Modal -->
     <div class="pin-modal" id="pinModal">
         <div class="pin-container">
-            <div class="pin-title">Admin PIN</div>
-            <p id="pinModalMessage" style="margin-bottom: 1rem; font-size: 0.9rem;">Enter your 6-digit PIN</p>
+            <div class="pin-title">நிர்வாகி PIN</div>
+            <p id="pinModalMessage" style="margin-bottom: 1rem; font-size: 0.9rem;">4 இலக்க PIN உள்ளிடவும்</p>
             
             <div class="pin-input-group">
                 <input type="text" id="pinInput" class="pin-input" maxlength="4" placeholder="••••" readonly>
@@ -3095,13 +3100,12 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
         function getDailyDua() {
             if (!duasData.length) return null;
-            const d = new Date();
-            const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
             const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
-            // every dua gets a score for today; the highest wins. Adding or removing another dua rarely changes today's pick.
-            let best = null, bestScore = -1;
-            duasData.forEach(x => { const sc = hash(key + '|' + x.id); if (sc > bestScore) { bestScore = sc; best = x; } });
-            return best;
+            // fixed shuffled order; one dua per day in turn, so none repeats until all have been shown
+            const order = duasData.slice().sort((x, y) => hash('o' + x.id) - hash('o' + y.id));
+            const t = new Date();
+            const dayNo = Math.floor(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 86400000);
+            return order[dayNo % order.length];
         }
 
         function isFavorite(id) {
@@ -3148,10 +3152,10 @@ html.dark .ai-status.err { color: #FF9C8B; }
             const info = document.getElementById('pinInfo');
             document.getElementById('pinError').textContent = '';
             if (mode === 'setup') {
-                msg.textContent = 'புதிய 4 இலக்க Admin PIN அமைக்கவும்';
+                msg.textContent = 'புதிய 4 இலக்க நிர்வாகி PIN அமைக்கவும்';
                 info.textContent = 'இந்த PIN-ஐ மறக்காதீர்கள்';
             } else {
-                msg.textContent = 'Admin PIN உள்ளிடவும் (4 இலக்கம்)';
+                msg.textContent = 'நிர்வாகி PIN உள்ளிடவும் (4 இலக்கம்)';
                 info.textContent = '';
             }
             const wasShown = modal.classList.contains('show');
@@ -3308,6 +3312,13 @@ html.dark .ai-status.err { color: #FF9C8B; }
                 }
             });
             showAdminGroupIfAllowed();
+            const lb = document.getElementById('adminLinkBtn');
+            if (lb) lb.addEventListener('click', () => {
+                safeSetItem('adminUnlocked', '1');
+                showAdminGroupIfAllowed();
+                miniToast('நிர்வாகி பயன்முறை திறக்கப்பட்டது');
+                const g = document.getElementById('adminModeGroup'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'center' });
+            });
         }
 
         function toggleAdminMode() {
@@ -4009,7 +4020,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
                 updateAIControls();
                 const hasKey = !!getAIConfig().key;
-                showAdminAlert('addAlert', hasKey ? '✅ படம் தயார். AI Auto Fill தொடங்குகிறது...' : '✅ படம் தயார்.', 'success');
+                showAdminAlert('addAlert', hasKey ? '✅ படம் தயார். AI நிரப்புதல் தொடங்குகிறது...' : '✅ படம் தயார்.', 'success');
 
                 // keep a sharper copy for the AI, then start auto fill
                 aiImageData = null;
@@ -4249,7 +4260,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
         async function syncToGitHub() {
             if (!adminAuthenticated) {
-                showAdminAlert('backupAlert', '❌ முதலில் Admin PIN உள்ளிடவும்', 'error');
+                showAdminAlert('backupAlert', '❌ முதலில் நிர்வாகி PIN உள்ளிடவும்', 'error');
                 return;
             }
             const repoRaw = document.getElementById('githubRepoInput').value.trim();
@@ -4653,7 +4664,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
         async function publishToGitHub() {
             if (!adminAuthenticated) {
-                pubMsg('❌ முதலில் Admin PIN உள்ளிடவும்', 'error');
+                pubMsg('❌ முதலில் நிர்வாகி PIN உள்ளிடவும்', 'error');
                 return;
             }
             const repoRaw = document.getElementById('githubRepoInput').value.trim();
@@ -4982,7 +4993,7 @@ Look at the poster again and return the corrected JSON. Keep whatever was alread
             status.style.whiteSpace = 'normal';
             status.textContent = cfg.provider
                 ? `🤖 ${AI_LABEL[cfg.provider]} AI தயார் — படம் upload செய்தவுடன் Title, Category & Description தானாக நிரப்பப்படும்.`
-                : 'ℹ️ “⚙️ AI Setup” மூலம் Gemini API key அமைக்கவும். அதன் பிறகு படம் upload செய்தவுடன் 3 fields தானாக நிரப்பப்படும்.';
+                : 'ℹ️ “⚙️ AI அமைப்பு” மூலம் Gemini API key அமைக்கவும். அதன் பிறகு படம் upload செய்தவுடன் 3 fields தானாக நிரப்பப்படும்.';
         }
 
         function setupGeminiAI() { openAISetup(); }
@@ -5152,7 +5163,7 @@ Look at the poster again and return the corrected JSON. Keep whatever was alread
             const cfg = getAIConfig();
             if (!cfg.provider) {
                 if (manualRequest) openAISetup();
-                else showAdminAlert('addAlert', 'ℹ️ AI Setup செய்ய API key தேவை.', 'success');
+                else showAdminAlert('addAlert', 'ℹ️ AI அமைக்க API key தேவை.', 'success');
                 return;
             }
 
@@ -5208,7 +5219,7 @@ Look at the poster again and return the corrected JSON. Keep whatever was alread
 
                 if (status) {
                     const read = visibleText ? '🔎 படித்தது: ' + visibleText.replace(/\s+/g, ' ').slice(0, 90) + (visibleText.length > 90 ? '…' : '') : '';
-                    status.textContent = (notes.length ? '⚠️ ' + notes.join(' • ') : `✅ ${label} AI Auto Fill முடிந்தது. Save Dua அழுத்தி சேமிக்கலாம்.`) + (read ? '\n' + read : '');
+                    status.textContent = (notes.length ? '⚠️ ' + notes.join(' • ') : `✅ ${label} AI நிரப்புதல் முடிந்தது. துஆவைச் சேமி அழுத்தி சேமிக்கலாம்.`) + (read ? '\n' + read : '');
                     status.style.whiteSpace = 'pre-line';
                 }
                 showAdminAlert('addAlert', notes.length ? '⚠️ நிரப்பப்பட்டது — ' + notes[0] : '✅ Title, Category & Description தானாக நிரப்பப்பட்டது.', notes.length ? 'info' : 'success');
@@ -5222,11 +5233,11 @@ Look at the poster again and return the corrected JSON. Keep whatever was alread
                 else if (/overloaded|high demand|capacity|temporarily unavailable|rate/i.test(m)) friendly = 'AI service சற்று busy. சில நிமிடம் கழித்து முயற்சிக்கவும்.';
                 else if (/Failed to fetch|NetworkError/i.test(m)) friendly = 'Internet இணைப்பைச் சரிபார்க்கவும்.';
                 if (status) { status.style.whiteSpace = 'normal'; status.textContent = '⚠️ ' + friendly; }
-                showAdminAlert('addAlert', '❌ AI Auto Fill: ' + friendly, 'error');
+                showAdminAlert('addAlert', '❌ AI நிரப்புதல்: ' + friendly, 'error');
                 const authFail = error && (error.status === 401 || error.status === 403 || /invalid x-api-key|api key|authentication|permission|unauthorized|forbidden/i.test(m));
-                if (authFail && confirm(label + ' API key வேலை செய்யவில்லை. AI Setup-ஐத் திறக்கவா?')) openAISetup();
+                if (authFail && confirm(label + ' API key வேலை செய்யவில்லை. AI அமைப்பைத் திறக்கவா?')) openAISetup();
             } finally {
-                if (btn) { btn.disabled = false; btn.textContent = '🤖 AI Auto Fill'; }
+                if (btn) { btn.disabled = false; btn.textContent = '🤖 AI தானாக நிரப்பு'; }
             }
         }
 
@@ -5260,8 +5271,8 @@ Look at the poster again and return the corrected JSON. Keep whatever was alread
             el.id = 'aiSetupModal';
             el.className = 'ai-modal';
             el.innerHTML = `
-                <div class="ai-sheet" role="dialog" aria-modal="true" aria-label="AI Setup">
-                    <div class="ai-head"><h3>AI Setup</h3><button type="button" class="ai-x" id="aiClose" aria-label="Close">✕</button></div>
+                <div class="ai-sheet" role="dialog" aria-modal="true" aria-label="AI அமைப்பு">
+                    <div class="ai-head"><h3>AI அமைப்பு</h3><button type="button" class="ai-x" id="aiClose" aria-label="Close">✕</button></div>
                     <p class="ai-hint" id="aiHint"></p>
                     <div class="ai-field">
                         <label for="aiKeyInput" id="aiKeyLabel">API key</label>
