@@ -1513,10 +1513,8 @@ html.dark .category-btn.active { background: var(--chip); }
     font-size: 0.78rem;
     line-height: 1.5;
     color: var(--ink-soft);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    display: block;
+    overflow: visible;
 }
 
 #duasListAdmin .dua-card { padding: 1rem; border-radius: 16px; cursor: default; }
@@ -1965,7 +1963,9 @@ html.dark .ai-status.err { color: #FF9C8B; }
 .edit-box input, .edit-box select, .edit-box textarea { width: 100%; padding: .6rem; margin-bottom: .5rem; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-card); color: var(--text-dark); font: inherit; }
 .edit-box textarea { min-height: 70px; }
 .edit-box .row { display: flex; gap: .5rem; }
-.modal-bottom .m-desc { display: block !important; -webkit-line-clamp: unset !important; overflow-y: auto; max-height: 6.2rem; font-size: 0.92rem !important; line-height: 1.6 !important; color: rgba(251,243,218,.9) !important; }
+.modal-bottom { max-height: 55% !important; }
+.modal-bottom .modal-meta { overflow-y: auto; min-height: 0; }
+.modal-bottom .m-desc { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; max-height: none !important; font-size: 0.92rem !important; line-height: 1.6 !important; color: rgba(251,243,218,.9) !important; }
 .modal-bottom .m-title { font-size: 1.08rem !important; }
 .tagline b { color: #E4CB8B; font-weight: 700; }
 .admin-link { display:block; margin: 1.2rem auto .5rem; background:none; border:none; color: var(--ink-soft); font-size:.8rem; text-decoration: underline; cursor:pointer; }
@@ -2139,11 +2139,11 @@ html.dark .ai-status.err { color: #FF9C8B; }
                             <h3 style="margin-bottom: 1rem;">📂 வகை நிர்வாகம்</h3>
                             <div class="form-group">
                                 <label for="newCategoryName">வகையின் பெயர்</label>
-                                <input type="text" id="newCategoryName" placeholder="e.g., Morning">
+                                <input type="text" id="newCategoryName" placeholder="எ.கா. காலை">
                             </div>
                             <div class="form-group">
                                 <label for="newCategoryIcon">குறியீடு (விருப்பம்)</label>
-                                <input type="text" id="newCategoryIcon" placeholder="e.g., 🌅" maxlength="4">
+                                <input type="text" id="newCategoryIcon" placeholder="எ.கா. 🌅" maxlength="4">
                             </div>
                             <div class="form-actions">
                                 <button type="button" class="btn-save" id="addCategoryBtn">➕ வகையைச் சேர்</button>
@@ -3299,18 +3299,6 @@ html.dark .ai-status.err { color: #FF9C8B; }
         function setupAdminSecret() {
             const el = document.getElementById('aboutTitle');
             if (!el) return;
-            let taps = 0, timer = null;
-            el.addEventListener('click', () => {
-                taps++;
-                clearTimeout(timer);
-                timer = setTimeout(() => { taps = 0; }, 1800);
-                if (taps >= 7) {
-                    taps = 0;
-                    safeSetItem('adminUnlocked', '1');
-                    showAdminGroupIfAllowed();
-                    miniToast('நிர்வாகி பயன்முறை திறக்கப்பட்டது');
-                }
-            });
             showAdminGroupIfAllowed();
             const lb = document.getElementById('adminLinkBtn');
             if (lb) lb.addEventListener('click', () => {
@@ -3321,7 +3309,52 @@ html.dark .ai-status.err { color: #FF9C8B; }
             });
         }
 
+        function adminVerified() {
+            try { return localStorage.getItem('adminVerified') === '1' || (!!adminPIN && !!localStorage.getItem('githubToken')); } catch (_) { return false; }
+        }
+
+        // Only someone who holds a GitHub token with write access to THIS app's repository can become admin.
+        function openAdminGate() {
+            if (document.getElementById('adminGate')) return;
+            const d = document.createElement('div');
+            d.id = 'adminGate';
+            d.style.cssText = 'position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:1rem;';
+            const guess = guessRepoFromPage() || '';
+            d.innerHTML = `<div class="edit-box" style="background:var(--bg-card);color:var(--text-dark);border-radius:16px;padding:1.2rem;width:100%;max-width:380px;">
+                <h3 style="margin-bottom:.4rem;">🔐 நிர்வாகி சரிபார்ப்பு</h3>
+                <p style="font-size:.85rem;opacity:.8;margin-bottom:.8rem;line-height:1.5;">இந்த app-ன் GitHub repo-வுக்கு எழுதும் உரிமை (Token) உள்ளவர் மட்டுமே நிர்வாகி ஆக முடியும். Token-ஐ யாரிடமும் பகிர வேண்டாம்.</p>
+                <input type="text" id="gateRepo" placeholder="பயனர்பெயர்/repo-பெயர்" value="${esc(localStorage.getItem('githubRepo') || guess)}">
+                <input type="password" id="gateToken" placeholder="GitHub Token">
+                <p id="gateMsg" style="font-size:.85rem;min-height:1.2em;margin-bottom:.5rem;"></p>
+                <div class="row"><button class="btn-small" id="gateOk" type="button">சரிபார்</button><button class="btn-small secondary" id="gateCancel" type="button">ரத்து</button></div></div>`;
+            document.body.appendChild(d);
+            const close = () => { d.remove(); updateAdminToggle(); };
+            d.querySelector('#gateCancel').onclick = close;
+            d.querySelector('#gateOk').onclick = async () => {
+                const msg = d.querySelector('#gateMsg');
+                const repo = normalizeRepo(d.querySelector('#gateRepo').value);
+                const token = d.querySelector('#gateToken').value.trim() || localStorage.getItem('githubToken') || '';
+                if (!repo || !token) { msg.textContent = '❌ Repo பெயரும் Token-உம் வேண்டும்'; return; }
+                const mine = guessRepoFromPage();
+                if (mine && mine.toLowerCase() !== repo.toLowerCase()) { msg.textContent = '❌ இது இந்த app-ன் repo அல்ல (' + mine + ')'; return; }
+                msg.textContent = '⏳ சரிபார்க்கிறது...';
+                try {
+                    const res = await fetchT(`https://api.github.com/repos/${repo}`, { headers: ghHeaders(token) }, 20000);
+                    if (res.status === 401) { msg.textContent = '❌ Token தவறு அல்லது காலாவதி'; return; }
+                    if (!res.ok) { msg.textContent = '❌ Repo கிடைக்கவில்லை / அனுமதி இல்லை (' + res.status + ')'; return; }
+                    const j = await res.json();
+                    if (!(j && j.permissions && j.permissions.push)) { msg.textContent = '❌ இந்த Token-க்கு எழுதும் உரிமை (Contents: Read and write) இல்லை'; return; }
+                } catch (_) { msg.textContent = '❌ Internet இணைப்பைச் சோதிக்கவும்'; return; }
+                safeSetItem('githubRepo', repo);
+                safeSetItem('githubToken', token);
+                safeSetItem('adminVerified', '1');
+                d.remove();
+                showPINModal(adminPIN ? 'verify' : 'setup');
+            };
+        }
+
         function toggleAdminMode() {
+            if (!isAdmin && !adminVerified()) { openAdminGate(); updateAdminToggle(); return; }
             if (isAdmin) {
                 disableAdminMode();
             } else {
@@ -3773,8 +3806,8 @@ html.dark .ai-status.err { color: #FF9C8B; }
                         <strong>${esc(cat.icon)} ${esc(cat.name)}</strong>
                     </div>
                     <div class="backup-buttons">
-                        <button class="btn-small secondary" onclick="editCategory(${jsArg(cat.id)})">✏️ Edit</button>
-                        <button class="btn-small" style="background:#ef4444;" onclick="deleteCategory(${jsArg(cat.id)})">🗑️ Delete</button>
+                        <button class="btn-small secondary" onclick="editCategory(${jsArg(cat.id)})">✏️ திருத்து</button>
+                        <button class="btn-small" style="background:#ef4444;" onclick="deleteCategory(${jsArg(cat.id)})">🗑️ நீக்கு</button>
                     </div>
                 </div>
             `).join('');
@@ -3798,7 +3831,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
                         <div style="flex: 1;">
                             <h3 style="margin: 0 0 0.5rem 0;">${esc(dua.title)}</h3>
                             <p style="margin: 0 0 0.5rem 0; opacity: 0.7; font-size: 0.9rem;">${esc(dua.description)}</p>
-                            <p style="margin: 0; font-size: 0.85rem; opacity: 0.6;">வகை: ${esc((categories.find(c => c.id === dua.category) || {}).name || dua.category)}${BUILTIN_IDS.has(String(dua.id)) ? '' : (publishedMap[String(dua.id)] ? ' • Online' : ' • இந்த phone-ல் மட்டும்')}</p>
+                            <p style="margin: 0; font-size: 0.85rem; opacity: 0.6;">வகை: ${esc((categories.find(c => c.id === dua.category) || {}).name || dua.category)}${BUILTIN_IDS.has(String(dua.id)) ? '' : (publishedMap[String(dua.id)] ? ' • எல்லோருக்கும் வெளியிடப்பட்டது' : ' • இந்த phone-ல் மட்டும்')}</p>
                         </div>
                         <div style="display:flex; flex-direction:column; gap:0.4rem;">
                             ${BUILTIN_IDS.has(String(dua.id)) ? '' : `<button class="btn-small secondary" onclick="startEditDua(${jsArg(dua.id)})">✏️ திருத்து</button>`}
@@ -5227,7 +5260,8 @@ Look at the poster again and return the corrected JSON. Keep whatever was alread
                 console.error('AI Auto Fill error:', error);
                 if (selectedImageFile !== reqImage) return;
                 const m = error && error.message ? error.message : 'Unknown error';
-                let friendly = m;
+                let friendly = /[\u0B80-\u0BFF]/.test(m) ? m : 'AI-ல் சிறு தடை. மீண்டும் தட்டி முயற்சிக்கவும்.';
+                if (/usable Title|invalid JSON|incomplete JSON|no answer|did not return/i.test(m)) friendly = 'AI சரியான தலைப்பு/விளக்கம் தரவில்லை. “🤖 AI தானாக நிரப்பு” மீண்டும் தட்டவும்.';
                 if (error && error.name === 'AbortError') friendly = 'AI பதில் தாமதமாகிறது. மீண்டும் முயற்சிக்கவும்.';
                 else if (/credit balance|billing/i.test(m)) friendly = 'Claude API-ல் credit இல்லை. console.anthropic.com → Billing-ல் credit சேர்க்கவும்.';
                 else if (/overloaded|high demand|capacity|temporarily unavailable|rate/i.test(m)) friendly = 'AI service சற்று busy. சில நிமிடம் கழித்து முயற்சிக்கவும்.';
