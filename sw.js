@@ -1,4 +1,4 @@
-const CACHE = 'mass-islamic-media-v5';
+const CACHE = 'mass-islamic-media-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

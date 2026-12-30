@@ -1941,6 +1941,30 @@ html.dark .ai-status.err { color: #FF9C8B; }
 .publish-status.warn { border-color: var(--gold); background: rgba(184, 146, 58, 0.14); }
 .publish-status { scroll-margin-bottom: 130px; }
 
+
+/* ===== v21.3: poster viewer - nothing covers the poster ===== */
+.modal { align-items: center; justify-content: center; padding: 0.5rem; }
+.modal-content { display: flex; flex-direction: column; position: relative; aspect-ratio: auto !important; width: 100%; max-width: 520px; height: calc(100vh - 1rem); height: calc(100dvh - 1rem); max-height: 940px; background: var(--night); overflow: hidden; transform: none !important; }
+.modal-topbar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.7rem; background: rgb(var(--night-rgb)); }
+.modal-topbar .modal-zoom-controls { position: static; transform: none; flex-direction: row; gap: 0.5rem; }
+.modal-stage { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; background: #000; display: flex; align-items: center; justify-content: center; }
+.modal-stage .dua-image { width: 100%; height: 100%; max-height: none; object-fit: contain; }
+.modal-bottom { position: static !important; flex: none; display: flex; flex-direction: column; align-items: stretch; gap: 0.55rem; padding: 0.7rem 0.9rem 0.8rem !important; background: rgb(var(--night-rgb)) !important; border-top: 1px solid rgba(228,203,139,0.25); }
+.modal-bottom .modal-meta { min-width: 0; }
+.modal-bottom .m-title { font-size: 1rem; }
+.modal-bottom .m-desc { -webkit-line-clamp: 2; }
+.modal-bottom .modal-actions { display: flex; justify-content: space-between; gap: 0.5rem; }
+.modal-bottom .modal-actions .icon-btn { flex: 1; width: auto; max-width: 84px; height: 40px; border-radius: 12px; }
+.modal-bottom .modal-actions { justify-content: center; }
+.modal-content .icon-btn, .modal-content .zoom-btn { position: static; }
+/* empty / info states */
+.empty-state .empty-actions { margin-top: 0.8rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+#adminModeGroup { display: none; }
+#adminModeGroup.show { display: block; }
+.toast-mini { position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%); background: rgba(6,43,37,.95); color: #FBF3DA; padding: .6rem 1rem; border-radius: 12px; font-size: .85rem; z-index: 4000; box-shadow: 0 8px 24px rgba(0,0,0,.35); max-width: 86vw; text-align: center; }
+.edit-box input, .edit-box select, .edit-box textarea { width: 100%; padding: .6rem; margin-bottom: .5rem; border: 1px solid var(--border-light); border-radius: 8px; background: var(--bg-card); color: var(--text-dark); font: inherit; }
+.edit-box textarea { min-height: 70px; }
+.edit-box .row { display: flex; gap: .5rem; }
 </style>
 </head>
 <body>
@@ -1996,15 +2020,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
                         <input type="text" id="searchInput" placeholder="துஆவைத் தேடுக...">
                         <button id="viewToggleBtn" type="button" aria-label="Card size"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
-                    <button id="advancedSearchBtn" type="button" aria-label="Filter" style="background: none; border: none; cursor: pointer;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-                    </div>
                     
-                    <!-- Advanced Search -->
-                    <div class="search-advanced" id="advancedSearch">
-                        <div style="margin-bottom: 1rem;">
-                            <label style="display: block; margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 600;">வகை (Category):</label>
-                            <div class="search-filters" id="categoryFilters"></div>
-                        </div>
                     </div>
                 </div>
 
@@ -2026,13 +2042,13 @@ html.dark .ai-status.err { color: #FF9C8B; }
             <!-- Admin Panel Page -->
             <div class="page" id="adminPage">
                 <div class="admin-section">
-                    <h2 style="margin-bottom: 1.5rem;">Admin Panel</h2>
+                    <h2 style="margin-bottom: 1.5rem;">நிர்வாகப் பலகை</h2>
 
                     <div class="admin-tabs">
                         <button class="admin-tab-btn active" id="addDuaTab">புதிய துஆ</button>
-                        <button class="admin-tab-btn" id="manageDuasTab">Manage</button>
-                        <button class="admin-tab-btn" id="categoriesTab">Category</button>
-                        <button class="admin-tab-btn" id="backupTab">Backup</button>
+                        <button class="admin-tab-btn" id="manageDuasTab">நிர்வகி</button>
+                        <button class="admin-tab-btn" id="categoriesTab">வகைகள்</button>
+                        <button class="admin-tab-btn" id="backupTab">காப்பு</button>
                     </div>
 
                     <!-- Add New Dua Tab -->
@@ -2042,24 +2058,24 @@ html.dark .ai-status.err { color: #FF9C8B; }
                         <div class="admin-stats">
                             <div class="stat-card">
                                 <div class="stat-value" id="totalDuas">0</div>
-                                <div class="stat-label">Total Duas</div>
+                                <div class="stat-label">மொத்தத் துஆ</div>
                             </div>
                             <div class="stat-card">
                                 <div class="stat-value" id="totalStorage">0 KB</div>
-                                <div class="stat-label">Storage Used</div>
+                                <div class="stat-label">இந்த phone-ல் சேமிப்பு</div>
                             </div>
                         </div>
 
                         <form class="admin-form" id="addDuaForm">
                             <div class="form-group">
                                 <label for="duaTitle">தலைப்பு (Title) *</label>
-                                <input type="text" id="duaTitle" placeholder="e.g., காலை துஆ" required>
+                                <input type="text" id="duaTitle" placeholder="எ.கா. காலை துஆ" required>
                             </div>
 
                             <div class="form-group">
-                                <label for="duaCategory">📂 Category *</label>
+                                <label for="duaCategory">📂 வகை *</label>
                                 <select id="duaCategory" required>
-                                    <option value="">-- Select Category --</option>
+                                    <option value="">-- வகையைத் தேர்க --</option>
                                     <option value="morning">🌅 Morning</option>
                                     <option value="forgiveness">🤲 Forgiveness</option>
                                     <option value="travel">✈️ Travel</option>
@@ -2071,17 +2087,17 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
                             <div class="form-group">
                                 <label for="duaDescription">விளக்கம் (Description) *</label>
-                                <textarea id="duaDescription" placeholder="Dua description in Tamil..." required></textarea>
+                                <textarea id="duaDescription" placeholder="தமிழில் இரண்டு வரி விளக்கம்..." required></textarea>
                             </div>
 
                             <div class="form-group">
-                                <label for="duaImageInput">🖼️ Upload Image *</label>
+                                <label for="duaImageInput">🖼️ படம் பதிவேற்று *</label>
                                 <div class="image-upload-area" id="imageUploadArea">
                                     <p style="margin: 0; font-size: 1rem; color: var(--text-dark);">
-                                        📁 Click or drag image here
+                                        📁 படத்தைத் தேர்க (தட்டவும் / இழுத்து விடவும்)
                                     </p>
                                     <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; opacity: 0.7;">
-                                        Supported: PNG, JPG, WebP | Max: 5MB
+                                        PNG, JPG, WebP | அதிகபட்சம் 5MB
                                     </p>
                                     <input type="file" id="duaImageInput" accept="image/*,.png,.jpg,.jpeg,.webp" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
                                 </div>
@@ -2096,8 +2112,8 @@ html.dark .ai-status.err { color: #FF9C8B; }
                             </div>
 
                             <div class="form-actions">
-                                <button type="submit" class="btn-save">💾 Save Dua</button>
-                                <button type="reset" class="btn-cancel">Clear Form</button>
+                                <button type="submit" class="btn-save">💾 துஆவைச் சேமி</button>
+                                <button type="reset" class="btn-cancel">அழி</button>
                             </div>
                         </form>
                     </div>
@@ -2105,6 +2121,10 @@ html.dark .ai-status.err { color: #FF9C8B; }
                     <!-- Manage Duas Tab -->
                     <div class="admin-tab-content" id="manageDuasContent" style="display: none;">
                         <div class="alert" id="manageAlert"></div>
+                        <div id="removeSamplesBox" class="admin-form" style="margin-top: 1rem;">
+                            <p style="margin: 0 0 0.8rem 0; font-size: 0.9rem; opacity: 0.8;">App-ல் வரும் மாதிரித் துஆக்கள் உங்களுக்கு வேண்டாமென்றால் ஒரே தட்டில் நீக்கலாம்.</p>
+                            <button class="btn-small" id="removeSamplesBtn" type="button">மாதிரித் துஆக்களை நீக்கு</button>
+                        </div>
                         <div id="duasListAdmin" style="margin-top: 1rem;"></div>
                     </div>
 
@@ -2112,23 +2132,23 @@ html.dark .ai-status.err { color: #FF9C8B; }
                     <div class="admin-tab-content" id="categoriesContent" style="display: none;">
                         <div class="alert" id="categoryAlert"></div>
                         <div class="admin-form">
-                            <h3 style="margin-bottom: 1rem;">📂 Category Management</h3>
+                            <h3 style="margin-bottom: 1rem;">📂 வகை நிர்வாகம்</h3>
                             <div class="form-group">
-                                <label for="newCategoryName">Category Name</label>
+                                <label for="newCategoryName">வகையின் பெயர்</label>
                                 <input type="text" id="newCategoryName" placeholder="e.g., Morning">
                             </div>
                             <div class="form-group">
-                                <label for="newCategoryIcon">Icon (optional)</label>
+                                <label for="newCategoryIcon">குறியீடு (விருப்பம்)</label>
                                 <input type="text" id="newCategoryIcon" placeholder="e.g., 🌅" maxlength="4">
                             </div>
                             <div class="form-actions">
-                                <button type="button" class="btn-save" id="addCategoryBtn">➕ Add Category</button>
-                                <button type="button" class="btn-cancel" id="cancelCategoryEditBtn" style="display:none;">Cancel Edit</button>
+                                <button type="button" class="btn-save" id="addCategoryBtn">➕ வகையைச் சேர்</button>
+                                <button type="button" class="btn-cancel" id="cancelCategoryEditBtn" style="display:none;">திருத்தத்தை ரத்து செய்</button>
                             </div>
                             <input type="hidden" id="editingCategoryId" value="">
                         </div>
                         <div class="admin-form">
-                            <h3 style="margin-bottom: 1rem;">📋 Categories</h3>
+                            <h3 style="margin-bottom: 1rem;">📋 வகைகள்</h3>
                             <div id="categoriesListAdmin"></div>
                         </div>
                     </div>
@@ -2138,31 +2158,31 @@ html.dark .ai-status.err { color: #FF9C8B; }
                         <div class="alert" id="backupAlert"></div>
 
                         <div class="backup-section">
-                            <h3 style="margin-top: 0;">💾 Backup & Restore</h3>
+                            <h3 style="margin-top: 0;">💾 காப்பு & மீட்பு</h3>
 
                             <div style="margin-top: 1.5rem;">
-                                <h4 style="margin-bottom: 1rem;">📤 Backup (Local Storage)</h4>
+                                <h4 style="margin-bottom: 1rem;">📤 காப்பு (இந்த phone)</h4>
                                 <p style="opacity: 0.7; margin-bottom: 1rem; font-size: 0.9rem;">
-                                    Download all your duas and favorites as JSON file
+                                    உங்கள் துஆக்கள், பிடித்தவை எல்லாவற்றையும் JSON கோப்பாக இறக்கவும்
                                 </p>
-                                <button class="btn-small" id="backupBtn">📥 Download Backup</button>
+                                <button class="btn-small" id="backupBtn">📥 காப்பை இறக்கு</button>
                             </div>
 
                             <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
-                                <h4 style="margin-bottom: 1rem;">📤 Restore (Upload JSON)</h4>
+                                <h4 style="margin-bottom: 1rem;">📤 மீட்பு (JSON ஏற்று)</h4>
                                 <p style="opacity: 0.7; margin-bottom: 1rem; font-size: 0.9rem;">
-                                    Upload previously backed up JSON file
+                                    முன்பு எடுத்த JSON காப்பை ஏற்றவும்
                                 </p>
                                 <input type="file" id="restoreInput" accept=".json" style="display: none;">
-                                <button class="btn-small secondary" id="restoreBtn">📤 Upload Backup</button>
+                                <button class="btn-small secondary" id="restoreBtn">📤 காப்பை ஏற்று</button>
                             </div>
 
                             <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
-                                <h4 style="margin-bottom: 1rem;">⚙️ Export All Duas (CSV)</h4>
+                                <h4 style="margin-bottom: 1rem;">⚙️ எல்லாத் துஆக்களும் (CSV)</h4>
                                 <p style="opacity: 0.7; margin-bottom: 1rem; font-size: 0.9rem;">
-                                    Export all duas as CSV for spreadsheet editing
+                                    Spreadsheet-ல் திருத்த CSV ஆக எடுக்கவும்
                                 </p>
-                                <button class="btn-small secondary" id="exportCsvBtn">📊 Export as CSV</button>
+                                <button class="btn-small secondary" id="exportCsvBtn">📊 CSV ஆக எடு</button>
                             </div>
 
                             <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
@@ -2172,16 +2192,16 @@ html.dark .ai-status.err { color: #FF9C8B; }
                                 </p>
                                 <div class="form-group">
                                     <input type="text" id="githubRepoInput" placeholder="பயனர்பெயர்/repo-பெயர் (எ.கா. pashameed-art/உங்கள்-repo)" style="width: 100%; padding: 0.75rem; margin-bottom: 0.5rem; border: 1px solid var(--border-light); border-radius: 6px;">
-                                    <input type="password" id="githubTokenInput" placeholder="GitHub Personal Token" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid var(--border-light); border-radius: 6px;">
+                                    <input type="password" id="githubTokenInput" placeholder="GitHub Token" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid var(--border-light); border-radius: 6px;">
                                 </div>
-                                <button class="btn-small" id="syncGithubBtn">Sync to GitHub</button>
+                                <button class="btn-small" id="syncGithubBtn">GitHub-க்கு அனுப்பு</button>
                             </div>
                             <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
-                                <h4 style="margin-bottom: 0.6rem;">Publish to everyone</h4>
+                                <h4 style="margin-bottom: 0.6rem;">எல்லோருக்கும் வெளியிடு</h4>
                                 <p style="opacity: 0.7; margin-bottom: 1rem; font-size: 0.9rem;">
                                     நீங்கள் சேர்த்த / நீக்கிய துஆக்களை GitHub-ல் வெளியிட்டால், இந்த app பயன்படுத்தும் எல்லோரின் phone-லும் தெரியும். மேலே உள்ள Repo, Token பயன்படுத்தப்படும்.
                                 </p>
-                                <button class="btn-small" id="publishBtn">Publish to everyone</button>
+                                <button class="btn-small" id="publishBtn">எல்லோருக்கும் வெளியிடு</button>
                                 <div id="publishStatus" class="publish-status" role="status" aria-live="polite"></div>
                             </div>
                         </div>
@@ -2192,17 +2212,17 @@ html.dark .ai-status.err { color: #FF9C8B; }
             <!-- Settings Page -->
             <div class="page" id="settingsPage">
                 <div class="settings-container">
-                    <h2 style="margin-bottom: 1.25rem;">Settings</h2>
+                    <h2 style="margin-bottom: 1.25rem;">அமைப்புகள்</h2>
 
                     <!-- Notifications -->
                     <div class="settings-group">
-                        <h3>Notifications</h3>
+                        <h3>அறிவிப்புகள்</h3>
                         <div class="settings-item">
-                            <span>Daily Dua Notification</span>
+                            <span>தினசரி துஆ நினைவூட்டல்</span>
                             <div class="toggle-switch" id="notificationToggle"></div>
                         </div>
                         <div class="settings-item">
-                            <span>Notification Time</span>
+                            <span>நினைவூட்டல் நேரம்</span>
                             <input type="time" id="notificationTime" value="08:00" style="border: none; background: none; color: var(--text-dark);">
                         </div>
                         <p style="font-size: 0.8rem; opacity: 0.7; margin-top: 0.5rem;">
@@ -2212,20 +2232,20 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
                     <!-- Display -->
                     <div class="settings-group">
-                        <h3>Display</h3>
+                        <h3>தோற்றம்</h3>
                         <div class="settings-item">
-                            <span>Dark Mode</span>
+                            <span>இருள் பயன்முறை</span>
                             <div class="toggle-switch" id="darkModeToggle"></div>
                         </div>
                         <div class="settings-item" style="flex-direction: column; align-items: flex-start; gap: 0.7rem;">
-                            <span>Theme (நிறம்)</span>
+                            <span>நிறத் தீம்</span>
                             <div class="theme-swatches" id="themeSwatches"><button type="button" class="theme-swatch" data-theme="emerald" aria-label="மரகதம்"><i style="--a:#137F6B;--b:#062B25"></i><span>மரகதம்</span></button><button type="button" class="theme-swatch" data-theme="royal" aria-label="நீலம்"><i style="--a:#2A6BC0;--b:#081B3A"></i><span>நீலம்</span></button><button type="button" class="theme-swatch" data-theme="maroon" aria-label="மெரூன்"><i style="--a:#A12E52;--b:#3A0D1F"></i><span>மெரூன்</span></button><button type="button" class="theme-swatch" data-theme="charcoal" aria-label="கருப்பு"><i style="--a:#3A424D;--b:#15181C"></i><span>கருப்பு</span></button></div>
                         </div>
                     </div>
 
                     <!-- Admin -->
                     <div class="settings-group" id="installSettingsGroup">
-                        <h3>App</h3>
+                        <h3>செயலி</h3>
                         <div class="settings-item" id="installRow">
                             <span>Phone-ல் install செய்</span>
                             <button class="btn-install" id="settingsInstallBtn" type="button">நிறுவு</button>
@@ -2240,24 +2260,24 @@ html.dark .ai-status.err { color: #FF9C8B; }
                         </div>
                     </div>
 
-                    <div class="settings-group">
-                        <h3>Admin Mode</h3>
+                    <div class="settings-group" id="adminModeGroup">
+                        <h3>நிர்வாகி பயன்முறை</h3>
                         <div class="settings-item">
-                            <span>Enable Admin Panel</span>
+                            <span>நிர்வாகப் பலகையை இயக்கு</span>
                             <div class="toggle-switch" id="adminToggle"></div>
                         </div>
                         <p style="font-size: 0.85rem; opacity: 0.7; margin-top: 0.75rem;">
-                            Add duas, upload images, manage content
+                            துஆ சேர்க்க, படம் ஏற்ற, உள்ளடக்கத்தை நிர்வகிக்க. (PIN இந்த phone-ன் திரைப் பூட்டு மட்டுமே; எல்லோருக்குமான மாற்றம் GitHub Token இருந்தால் மட்டுமே முடியும்.)
                         </p>
                     </div>
 
                     <!-- About -->
                     <div class="settings-group">
-                        <h3>About</h3>
+                        <h3>பற்றி</h3>
                         <div class="settings-item">
                             <div>
-                                <p style="font-weight: 600;">Mass Islamic Media</p>
-                                <p style="font-size: 0.85rem; opacity: 0.7;">Version 21.1 • 27 Nov 2026</p>
+                                <p style="font-weight: 600;" id="aboutTitle">Mass Islamic Media</p>
+                                <p style="font-size: 0.85rem; opacity: 0.7;">Version 21.3 • 30 Dec 2026</p>
                             </div>
                         </div>
                         <div class="settings-item" style="align-items: flex-start;">
@@ -2291,23 +2311,21 @@ html.dark .ai-status.err { color: #FF9C8B; }
     <!-- Modal -->
     <div class="modal" id="modal">
         <div class="modal-content" id="modalContent">
-            <img id="modalImage" class="dua-image" src="" alt="">
-            <div class="modal-controls">
-                <button class="icon-btn" id="closeModal" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <div class="modal-topbar">
+                <button class="icon-btn" id="closeModal" aria-label="மூடு"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+                <div class="modal-zoom-controls">
+                    <button class="zoom-btn" id="zoomOut" aria-label="சிறிதாக்கு"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5"/></svg></button>
+                    <button class="zoom-btn" id="zoomIn" aria-label="பெரிதாக்கு"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></button>
+                </div>
             </div>
-            <div class="swipe-arrows">
-                <button class="swipe-arrow" id="prevDua" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
-                <button class="swipe-arrow" id="nextDua" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
-            </div>
-            <div class="modal-zoom-controls">
-                <button class="zoom-btn" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M11 8.5v5M8.5 11h5"/></svg></button>
-                <button class="zoom-btn" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8.5 11h5"/></svg></button>
-            </div>
+            <div class="modal-stage"><img id="modalImage" class="dua-image" src="" alt=""></div>
             <div class="modal-bottom">
                 <div class="modal-meta"><div class="m-title" id="modalTitle"></div><div class="m-desc" id="modalDesc"></div></div>
                 <div class="modal-actions">
+                    <button class="icon-btn" id="prevDua" aria-label="முந்தையது"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
                     <button class="icon-btn" id="favoriteBtn" aria-label="Favorite"></button>
-                    <button class="icon-btn" id="shareBtn" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.2L12 3.8l4.5 4.4"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button>
+                    <button class="icon-btn" id="shareBtn" aria-label="பகிர்"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.2L12 3.8l4.5 4.4"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></svg></button>
+                    <button class="icon-btn" id="nextDua" aria-label="அடுத்தது"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
                 </div>
             </div>
         </div>
@@ -2317,19 +2335,19 @@ html.dark .ai-status.err { color: #FF9C8B; }
     <div class="nav-bottom">
         <button class="nav-btn active" id="homeNav">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.2h4V20"/></svg></span>
-            <span>Home</span>
+            <span>முகப்பு</span>
         </button>
         <button class="nav-btn" id="favoritesNav">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/></svg></span>
-            <span>Favorites</span>
+            <span>பிடித்தவை</span>
         </button>
         <button class="nav-btn" id="settingsNav">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>
-            <span>Settings</span>
+            <span>அமைப்புகள்</span>
         </button>
         <button class="nav-btn" id="adminNav" style="display: none;">
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.4-2.9 7.9-7 9.8-4.1-1.9-7-5.4-7-9.8V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg></span>
-            <span>Admin</span>
+            <span>நிர்வாகி</span>
         </button>
     </div>
 
@@ -2417,26 +2435,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
         // ============= INITIALIZATION =============
 
         // ============= CATEGORY MANAGEMENT =============
-        function loadCategories() {
-            const saved = localStorage.getItem('customCategories');
-            if (!saved) return;
-            try {
-                const customCategories = JSON.parse(saved);
-                if (Array.isArray(customCategories)) {
-                    customCategories.forEach(cat => {
-                        if (cat && cat.id && cat.id !== 'all' && !categories.some(c => c.id === cat.id)) {
-                            categories.push({ id: cat.id, name: cat.name || cat.id, icon: cat.icon || '📂', system: false });
-                        }
-                    });
-                }
-            } catch (e) { console.error('Error loading categories:', e); }
-        }
 
-        function saveCategories() {
-            localStorage.setItem('customCategories', JSON.stringify(
-                categories.filter(cat => !cat.system && cat.id !== 'all')
-            ));
-        }
 
         function slugifyCategory(name) {
             const base = name.toLowerCase().trim()
@@ -2503,37 +2502,16 @@ html.dark .ai-status.err { color: #FF9C8B; }
             document.getElementById('newCategoryName').value = '';
             document.getElementById('newCategoryIcon').value = '';
             document.getElementById('editingCategoryId').value = '';
-            document.getElementById('addCategoryBtn').textContent = '➕ Add Category';
+            document.getElementById('addCategoryBtn').textContent = '➕ வகையைச் சேர்';
             document.getElementById('cancelCategoryEditBtn').style.display = 'none';
         }
 
-        function deleteCategory(id) {
-            const cat = categories.find(c => c.id === id);
-            if (!cat || cat.system || id === 'all') return;
-            const linked = duasData.filter(dua => dua.category === id).length;
-            const msg = linked
-                ? `Delete "${cat.name}"?\n\n${linked} Dua(s) use this category. They will be moved to "அனைத்து".`
-                : `Delete "${cat.name}"?`;
-            if (!confirm(msg)) return;
-
-            duasData.forEach(dua => { if (dua.category === id) dua.category = 'all'; });
-            categories = categories.filter(c => c.id !== id);
-            saveCategories();
-            saveDuas();
-            if (selectedCategory === id) selectedCategory = 'all';
-            renderCategoryManager();
-            renderCategories();
-            renderCategoryFilters();
-            refreshDuaCategorySelect();
-            renderDuas();
-            showAdminAlert('categoryAlert', '✅ Category deleted.', 'success');
-        }
 
         function refreshDuaCategorySelect() {
             const select = document.getElementById('duaCategory');
             if (!select) return;
             const current = select.value;
-            select.innerHTML = '<option value="">-- Select Category --</option>' +
+            select.innerHTML = '<option value="">-- வகையைத் தேர்க --</option>' +
                 categories.slice(1).map(cat => `<option value="${cat.id}">${cat.icon} ${cat.name}</option>`).join('');
             if (categories.some(c => c.id === current)) select.value = current;
         }
@@ -2867,11 +2845,77 @@ html.dark .ai-status.err { color: #FF9C8B; }
         let activeFilters = new Set();
 
 
+
+        // ---------- Categories: all of them can be edited or deleted ----------
+        const ALL_CATEGORY = { id: 'all', name: 'அனைத்து', icon: '📱', system: true };
+        const DEFAULT_CATEGORIES = categories.filter(c => c.id !== 'all').map(c => ({ id: c.id, name: c.name, icon: c.icon, system: false }));
+        let deletedCategoryIds = readJSON('deletedCategories', []).map(String);
+
+        function cleanCategory(c) {
+            return { id: String(c.id), name: c.name || String(c.id), icon: c.icon || '📂', system: false };
+        }
+
+        function loadCategories() {
+            const full = readJSON('allCategories', null);
+            let list;
+            if (Array.isArray(full)) {
+                list = full;                                            // the list this phone manages itself
+            } else {
+                list = DEFAULT_CATEGORIES.slice();                      // first start, or an older version
+                const custom = readJSON('customCategories', []);
+                if (Array.isArray(custom)) custom.forEach(c => { if (c && c.id && !list.some(x => x.id === c.id)) list.push(c); });
+            }
+            categories = [ALL_CATEGORY].concat(
+                list.filter(c => c && c.id && c.id !== 'all' && !deletedCategoryIds.includes(String(c.id))).map(cleanCategory)
+            );
+            if (!categories.some(c => c.id === selectedCategory)) selectedCategory = 'all';
+        }
+
+        function saveCategories() {
+            const list = categories.filter(c => c.id !== 'all').map(c => ({ id: c.id, name: c.name, icon: c.icon }));
+            safeSetItem('allCategories', JSON.stringify(list));
+            safeSetItem('deletedCategories', JSON.stringify(deletedCategoryIds));
+        }
+
+        // duas filed under a category that no longer exists simply belong to "all"
+        function normalizeDuaCategories() {
+            duasData.forEach(d => {
+                if (d.category && d.category !== 'all' && !categories.some(c => c.id === d.category)) d.category = 'all';
+            });
+            if (!categories.some(c => c.id === selectedCategory)) selectedCategory = 'all';
+        }
+
+        function deleteCategory(id) {
+            const cat = categories.find(c => c.id === id);
+            if (!cat || id === 'all') return;
+            const linked = duasData.filter(dua => dua.category === id).length;
+            const msg = linked
+                ? `"${cat.name}" நீக்கவா?\n\n${linked} துஆ இந்த category-ல் உள்ளன. அவை "அனைத்து"-ல் மட்டும் தெரியும்.`
+                : `"${cat.name}" நீக்கவா?`;
+            if (!confirm(msg)) return;
+
+            categories = categories.filter(c => c.id !== id);
+            if (!deletedCategoryIds.includes(String(id))) deletedCategoryIds.push(String(id));
+            localCustomList.forEach(d => { if (d.category === id) d.category = 'all'; });
+            normalizeDuaCategories();
+            saveCategories();
+            saveDuas();
+            if (selectedCategory === id) selectedCategory = 'all';
+            renderCategoryManager();
+            renderCategories();
+            renderCategoryFilters();
+            refreshDuaCategorySelect();
+            renderDuas();
+            showAdminAlert('categoryAlert', '✅ Category நீக்கப்பட்டது. எல்லோருக்கும் மாற மறக்காமல் Publish செய்யவும்.', 'success');
+        }
+
         // ---------- Library: built-in + published (online) + this phone ----------
         const BUILTIN_BASE = duasData.slice();
         let localCustomList = [];            // duas created on this phone (image kept in IndexedDB)
         let remoteLib = null;                // duas published online (data/duas.json)
         let publishedMap = readJSON('publishedMap', {});   // id -> image path inside the repo
+        let publishedThumbs = readJSON('publishedThumbs', {});   // id -> small preview path inside the repo
+        let duaEdits = readJSON('duaEdits', {});           // id -> {title, category, description} edited here
         let idbOK = false;
 
         const IDB = {
@@ -2925,28 +2969,44 @@ html.dark .ai-status.err { color: #FF9C8B; }
         }
 
         function mergeLibrary() {
-            const map = new Map(BUILTIN_BASE.map(d => [String(d.id), d]));
+            // visitors never see the sample duas unless an online list exists; admin phones keep them until removed
+            const showSamples = !!remoteLib || isAdmin || !!adminPIN;
+            const map = new Map((showSamples ? BUILTIN_BASE : []).map(d => [String(d.id), d]));
             if (remoteLib && Array.isArray(remoteLib.duas)) {
                 (remoteLib.removedBuiltin || []).forEach(id => map.delete(String(id)));
                 remoteLib.duas.forEach(r => {
                     if (r && r.id !== undefined && r.id !== null && r.title && r.image) {
-                        map.set(String(r.id), { id: r.id, title: r.title, category: r.category, description: r.description || '', image: r.image, remote: true });
+                        map.set(String(r.id), { id: r.id, title: r.title, category: r.category, description: r.description || '', image: r.image, thumb: r.thumb || '', remote: true });
+                        if (r.thumb) publishedThumbs[String(r.id)] = r.thumb;
                         publishedMap[String(r.id)] = r.image;
                     }
                 });
             }
             localCustomList.forEach(d => map.set(String(d.id), d));
             deletedDuaIds.forEach(id => map.delete(String(id)));
+            // edits made on this phone to duas that came from the online list
+            map.forEach((d, k) => {
+                const e = duaEdits[k];
+                if (e && !localCustomList.some(x => String(x.id) === k)) {
+                    map.set(k, Object.assign({}, d, { title: e.title || d.title, category: e.category || d.category, description: e.description !== undefined ? e.description : d.description }));
+                }
+            });
             duasData = Array.from(map.values());
         }
 
+
         function mergeRemoteCategories() {
             if (!remoteLib || !Array.isArray(remoteLib.categories)) return;
-            remoteLib.categories.forEach(c => {
-                if (c && c.id && c.id !== 'all' && !categories.some(x => x.id === c.id)) {
-                    categories.push({ id: c.id, name: c.name || c.id, icon: c.icon || '📂', system: false });
-                }
-            });
+            const managesOwn = localStorage.getItem('allCategories') !== null;     // an admin phone keeps its own list
+            const fromRemote = remoteLib.categories.filter(c => c && c.id && c.id !== 'all');
+            if (remoteLib.categoriesFull && !managesOwn) {
+                categories = [ALL_CATEGORY].concat(fromRemote.map(cleanCategory));
+            } else {
+                fromRemote.forEach(c => {
+                    if (!categories.some(x => x.id === String(c.id)) && !deletedCategoryIds.includes(String(c.id))) categories.push(cleanCategory(c));
+                });
+            }
+            normalizeDuaCategories();
         }
 
         async function loadLibrary() {
@@ -2998,8 +3058,9 @@ html.dark .ai-status.err { color: #FF9C8B; }
             const when = (iso) => { try { return new Date(iso).toLocaleString('ta-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (_) { return ''; } };
             let text;
             if (kind === 'ok') text = `✅ Online பட்டியல் கிடைத்தது: ${extra.count} துஆ (${when(extra.updated)})`;
-            else if (kind === 'none') text = '⚠️ Online பட்டியல் இல்லை. Admin இன்னும் Publish செய்யவில்லை (அல்லது GitHub Pages புதுப்பிக்கவில்லை). இப்போது மாதிரித் துஆக்கள் மட்டுமே தெரியும்.';
-            else if (kind === 'offline') text = '⚠️ Internet இணைப்பு இல்லை; கடைசியாகப் பெற்ற பட்டியல் காட்டப்படுகிறது.';
+            else if (kind === 'none') text = '⚠️ Online பட்டியல் இல்லை. Admin இன்னும் Publish செய்யவில்லை (அல்லது GitHub Pages புதுப்பிக்கவில்லை).';
+            else if (kind === 'cached') text = `⚠️ இப்போது Online பட்டியலைப் பெற முடியவில்லை (Internet இணைப்பைச் சோதிக்கவும்). கடைசியாகப் பெற்ற பட்டியல் (${extra.count} துஆ, ${when(extra.updated)}) காட்டப்படுகிறது.`;
+            else if (kind === 'offline') text = '⚠️ Online பட்டியலைப் பெற முடியவில்லை (Internet இணைப்பைச் சோதிக்கவும்). இதுவரை எந்தப் பட்டியலும் இந்த phone-ல் சேமிக்கப்படவில்லை.';
             else text = 'Online பட்டியல் சோதிக்கப்படுகிறது...';
             el.textContent = text;
         }
@@ -3008,7 +3069,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
             setOnlineStatus('checking');
             try {
                 const res = await fetchT('data/duas.json?t=' + Date.now(), { cache: 'no-store' }, 10000);
-                if (!res.ok) { setOnlineStatus(remoteLib ? 'ok' : 'none', remoteLib ? { count: remoteLib.duas.length, updated: remoteLib.updated } : null); return; }
+                if (!res.ok) { setOnlineStatus(remoteLib ? 'cached' : (res.status === 404 ? 'none' : 'offline'), remoteLib ? { count: remoteLib.duas.length, updated: remoteLib.updated } : null); return; }
                 const json = await res.json();
                 if (!json || !Array.isArray(json.duas)) { setOnlineStatus('none'); return; }
                 remoteLib = json;
@@ -3019,7 +3080,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
                 refreshAll();
                 setOnlineStatus('ok', { count: json.duas.length, updated: json.updated });
             } catch (_) {
-                setOnlineStatus(remoteLib ? 'ok' : 'offline', remoteLib ? { count: remoteLib.duas.length, updated: remoteLib.updated } : null);
+                setOnlineStatus(remoteLib ? 'cached' : 'offline', remoteLib ? { count: remoteLib.duas.length, updated: remoteLib.updated } : null);
             }
         }
 
@@ -3034,7 +3095,13 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
         function getDailyDua() {
             if (!duasData.length) return null;
-            return duasData[new Date().getDate() % duasData.length];
+            const d = new Date();
+            const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+            const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
+            // every dua gets a score for today; the highest wins. Adding or removing another dua rarely changes today's pick.
+            let best = null, bestScore = -1;
+            duasData.forEach(x => { const sc = hash(key + '|' + x.id); if (sc > bestScore) { bestScore = sc; best = x; } });
+            return best;
         }
 
         function isFavorite(id) {
@@ -3196,6 +3263,8 @@ html.dark .ai-status.err { color: #FF9C8B; }
             adminAuthenticated = true;
             document.getElementById('adminNav').style.display = 'flex';
             updateAdminToggle();
+            showAdminGroupIfAllowed();
+            mergeLibrary(); refreshAll();
             goToPage('admin');
         }
 
@@ -3205,6 +3274,40 @@ html.dark .ai-status.err { color: #FF9C8B; }
             document.getElementById('adminNav').style.display = 'none';
             updateAdminToggle();
             if (currentPage === 'admin') goToPage('home');
+        }
+
+        function showAdminGroupIfAllowed() {
+            const g = document.getElementById('adminModeGroup');
+            if (!g) return;
+            let unlocked = false;
+            try { unlocked = localStorage.getItem('adminUnlocked') === '1'; } catch (_) {}
+            g.classList.toggle('show', unlocked || !!adminPIN || isAdmin);
+        }
+
+        function miniToast(text) {
+            const t = document.createElement('div');
+            t.className = 'toast-mini';
+            t.textContent = text;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2600);
+        }
+
+        function setupAdminSecret() {
+            const el = document.getElementById('aboutTitle');
+            if (!el) return;
+            let taps = 0, timer = null;
+            el.addEventListener('click', () => {
+                taps++;
+                clearTimeout(timer);
+                timer = setTimeout(() => { taps = 0; }, 1800);
+                if (taps >= 7) {
+                    taps = 0;
+                    safeSetItem('adminUnlocked', '1');
+                    showAdminGroupIfAllowed();
+                    miniToast('நிர்வாகி பயன்முறை திறக்கப்பட்டது');
+                }
+            });
+            showAdminGroupIfAllowed();
         }
 
         function toggleAdminMode() {
@@ -3225,6 +3328,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
             loadCategories();
             await loadLibrary();
             mergeRemoteCategories();
+            normalizeDuaCategories();
 
             // permission may have been revoked in browser settings
             if (notificationsEnabled && !('Notification' in window && Notification.permission === 'granted')) {
@@ -3243,6 +3347,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
             applyGridMode();
             initAdminPanel();
             updateAdminToggle();
+            setupAdminSecret();
 
             const savedRepo = localStorage.getItem('githubRepo');
             const repoBox = document.getElementById('githubRepoInput');
@@ -3415,9 +3520,6 @@ html.dark .ai-status.err { color: #FF9C8B; }
                 renderDuas();
             });
 
-            document.getElementById('advancedSearchBtn').addEventListener('click', () => {
-                document.getElementById('advancedSearch').classList.toggle('active');
-            });
             renderCategoryFilters();
 
             const dailyCard = document.getElementById('dailyDua');
@@ -3426,6 +3528,8 @@ html.dark .ai-status.err { color: #FF9C8B; }
             dailyCard.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dailyCard.click(); } });
             const onlineRefresh = document.getElementById('onlineRefreshBtn');
             if (onlineRefresh) onlineRefresh.addEventListener('click', fetchRemoteLibrary);
+            const removeSamples = document.getElementById('removeSamplesBtn');
+            if (removeSamples) removeSamples.addEventListener('click', removeSampleDuas);
             const publishBtn = document.getElementById('publishBtn');
             if (publishBtn) publishBtn.addEventListener('click', publishToGitHub);
             document.getElementById('darkModeBtn').addEventListener('click', toggleDarkMode);
@@ -3530,7 +3634,11 @@ html.dark .ai-status.err { color: #FF9C8B; }
         // ---------- Rendering ----------
         function renderCategories() {
             const container = document.getElementById('categoriesContainer');
-            container.innerHTML = categories.map(cat => `
+            const counts = {};
+            duasData.forEach(d => { counts[d.category] = (counts[d.category] || 0) + 1; });
+            const visible = categories.filter(cat => cat.id === 'all' || counts[cat.id] > 0);
+            if (selectedCategory !== 'all' && !visible.some(c => c.id === selectedCategory)) selectedCategory = 'all';
+            container.innerHTML = visible.map(cat => `
                 <button class="category-btn ${cat.id === selectedCategory ? 'active' : ''}"
                     onclick="selectCategory(${jsArg(cat.id)})">
                     <span>${esc(cat.icon)}</span>
@@ -3564,7 +3672,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
             return `
                 <div class="dua-card" role="button" tabindex="0" onclick="openModal(${jsArg(dua.id)})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
                     <div class="dua-thumb">
-                        <img src="${esc(dua.image)}" alt="" loading="lazy" decoding="async">
+                        <img src="${esc(dua.thumb || dua.image)}" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.f!=='1'&&this.dataset.full){this.dataset.f='1';this.src=this.dataset.full;}" data-full="${esc(dua.image)}">
                     </div>
                     <div class="dua-card-body">
                         <div class="dua-card-title"><span class="dua-ico" aria-hidden="true">${esc(getCategoryIcon(dua.category))}</span>${esc(dua.title)}</div>
@@ -3576,7 +3684,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
         function renderDuas() {
             const filtered = duasData.filter(dua => {
                 const categoryMatch = selectedCategory === 'all' || dua.category === selectedCategory;
-                const filterMatch = activeFilters.size === 0 || activeFilters.has(dua.category);
+                const filterMatch = true;
                 const searchMatch = String(dua.title || '').toLowerCase().includes(searchTerm) ||
                                     String(dua.description || '').toLowerCase().includes(searchTerm);
                 return categoryMatch && filterMatch && searchMatch;
@@ -3586,7 +3694,21 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
             const grid = document.getElementById('duaGrid');
             if (filtered.length === 0) {
-                grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><div class="empty-state-icon">🔍</div><p>துஆ கிடைக்கவில்லை</p></div>';
+                let msg, actions = '';
+                if (!duasData.length) {
+                    msg = remoteLib ? 'துஆ எதுவும் இல்லை.' : 'துஆக்களை ஏற்ற முடியவில்லை. Internet இணைப்பைச் சோதித்து மீண்டும் முயற்சிக்கவும்.';
+                    if (!remoteLib) actions = '<button class="btn-small" onclick="fetchRemoteLibrary()">மீண்டும் முயற்சி</button>';
+                } else if (searchTerm && selectedCategory !== 'all') {
+                    const cn = (categories.find(c => c.id === selectedCategory) || {}).name || '';
+                    msg = `“${searchTerm}” — “${cn}” வகையில் இல்லை.`;
+                    actions = '<button class="btn-small" onclick="selectedCategory=\'all\';renderCategories();renderDuas();">எல்லா வகையிலும் தேடு</button>';
+                } else if (searchTerm) {
+                    msg = `“${searchTerm}” என்பதற்குப் பொருத்தம் இல்லை.`;
+                } else {
+                    msg = 'இந்த வகையில் துஆ இல்லை.';
+                    actions = '<button class="btn-small" onclick="selectedCategory=\'all\';renderCategories();renderDuas();">எல்லாத் துஆ</button>';
+                }
+                grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;"><div class="empty-state-icon">🔍</div><p>${esc(msg)}</p><div class="empty-actions">${actions}</div></div>`;
                 return;
             }
             grid.innerHTML = filtered.map(duaCardHTML).join('');
@@ -3625,19 +3747,23 @@ html.dark .ai-status.err { color: #FF9C8B; }
             renderDuas();
         }
 
+
         function renderCategoryManager() {
             const container = document.getElementById('categoriesListAdmin');
             if (!container) return;
             const editable = categories.filter(cat => cat.id !== 'all');
+            if (!editable.length) {
+                container.innerHTML = '<p style="opacity:0.7;">Category எதுவும் இல்லை. மேலே புதிதாகச் சேர்க்கலாம்.</p>';
+                return;
+            }
             container.innerHTML = editable.map(cat => `
                 <div class="backup-item" style="gap:0.75rem;">
                     <div style="flex:1;min-width:0;">
                         <strong>${esc(cat.icon)} ${esc(cat.name)}</strong>
-                        <div style="font-size:0.8rem;opacity:0.6;">${cat.system ? 'Default Category' : 'Custom Category'}</div>
                     </div>
                     <div class="backup-buttons">
                         <button class="btn-small secondary" onclick="editCategory(${jsArg(cat.id)})">✏️ Edit</button>
-                        ${cat.system ? '' : `<button class="btn-small" style="background:#ef4444;" onclick="deleteCategory(${jsArg(cat.id)})">🗑️ Delete</button>`}
+                        <button class="btn-small" style="background:#ef4444;" onclick="deleteCategory(${jsArg(cat.id)})">🗑️ Delete</button>
                     </div>
                 </div>
             `).join('');
@@ -3646,6 +3772,8 @@ html.dark .ai-status.err { color: #FF9C8B; }
         function renderManageDuas() {
             const container = document.getElementById('duasListAdmin');
             container.innerHTML = '';
+            const sampleBtn = document.getElementById('removeSamplesBox');
+            if (sampleBtn) sampleBtn.style.display = duasData.some(d => BUILTIN_IDS.has(String(d.id))) ? '' : 'none';
             if (!duasData.length) {
                 container.innerHTML = '<p style="opacity:0.7;">துஆ எதுவும் இல்லை</p>';
                 return;
@@ -3659,11 +3787,15 @@ html.dark .ai-status.err { color: #FF9C8B; }
                         <div style="flex: 1;">
                             <h3 style="margin: 0 0 0.5rem 0;">${esc(dua.title)}</h3>
                             <p style="margin: 0 0 0.5rem 0; opacity: 0.7; font-size: 0.9rem;">${esc(dua.description)}</p>
-                            <p style="margin: 0; font-size: 0.85rem; opacity: 0.6;">Category: ${esc(dua.category)}${BUILTIN_IDS.has(String(dua.id)) ? '' : (publishedMap[String(dua.id)] ? ' • Online' : ' • Phone only')}</p>
+                            <p style="margin: 0; font-size: 0.85rem; opacity: 0.6;">வகை: ${esc((categories.find(c => c.id === dua.category) || {}).name || dua.category)}${BUILTIN_IDS.has(String(dua.id)) ? '' : (publishedMap[String(dua.id)] ? ' • Online' : ' • இந்த phone-ல் மட்டும்')}</p>
                         </div>
-                        <button class="btn-small" onclick="deleteDua(${jsArg(dua.id)})" style="background: #ef4444;">🗑️ Delete</button>
+                        <div style="display:flex; flex-direction:column; gap:0.4rem;">
+                            ${BUILTIN_IDS.has(String(dua.id)) ? '' : `<button class="btn-small secondary" onclick="startEditDua(${jsArg(dua.id)})">✏️ திருத்து</button>`}
+                            <button class="btn-small" onclick="deleteDua(${jsArg(dua.id)})" style="background: #ef4444;">🗑️ நீக்கு</button>
+                        </div>
                     </div>
                 `;
+                div.dataset.id = String(dua.id);
                 container.appendChild(div);
             });
         }
@@ -3933,6 +4065,44 @@ html.dark .ai-status.err { color: #FF9C8B; }
         }
 
 
+        function startEditDua(id) {
+            const dua = duasData.find(d => String(d.id) === String(id));
+            if (!dua) return;
+            const card = document.querySelector(`#duasListAdmin [data-id="${String(id).replace(/"/g, '')}"]`);
+            if (!card) return;
+            const opts = categories.slice(1).map(c => `<option value="${esc(c.id)}" ${c.id === dua.category ? 'selected' : ''}>${esc(c.icon)} ${esc(c.name)}</option>`).join('');
+            card.innerHTML = `<div class="edit-box">
+                <input type="text" class="ed-title" value="${esc(dua.title)}" placeholder="தலைப்பு">
+                <select class="ed-cat">${opts}</select>
+                <textarea class="ed-desc" placeholder="விளக்கம்">${esc(dua.description)}</textarea>
+                <div class="row">
+                    <button class="btn-small" type="button" onclick="saveEditDua(${jsArg(dua.id)})">💾 சேமி</button>
+                    <button class="btn-small secondary" type="button" onclick="renderManageDuas()">ரத்து</button>
+                </div></div>`;
+        }
+
+        async function saveEditDua(id) {
+            const card = document.querySelector(`#duasListAdmin [data-id="${String(id).replace(/"/g, '')}"]`);
+            if (!card) return;
+            const title = card.querySelector('.ed-title').value.trim();
+            const category = card.querySelector('.ed-cat').value;
+            const description = card.querySelector('.ed-desc').value.trim();
+            if (!title || !category || !description) { showAdminAlert('manageAlert', 'தலைப்பு, வகை, விளக்கம் மூன்றும் வேண்டும்', 'error'); return; }
+            const key = String(id);
+            const local = localCustomList.find(d => String(d.id) === key);
+            if (local) {
+                const old = { title: local.title, category: local.category, description: local.description };
+                Object.assign(local, { title, category, description });
+                if (!(await saveDuas())) { Object.assign(local, old); showAdminAlert('manageAlert', '❌ சேமிக்க முடியவில்லை', 'error'); return; }
+            } else {
+                duaEdits[key] = { title, category, description };
+                safeSetItem('duaEdits', JSON.stringify(duaEdits));
+            }
+            mergeLibrary();
+            refreshAll();
+            showAdminAlert('manageAlert', '✅ மாற்றம் சேமிக்கப்பட்டது. எல்லோருக்கும் தெரிய Publish செய்யவும்.', 'success');
+        }
+
         async function deleteDua(id) {
             if (!confirm('இந்த துஆவை நீக்கவா?')) return;
             const key = String(id);
@@ -3954,6 +4124,7 @@ html.dark .ai-status.err { color: #FF9C8B; }
                 return;
             }
             safeSetItem('favorites', JSON.stringify(favorites));
+            delete duaEdits[key]; safeSetItem('duaEdits', JSON.stringify(duaEdits));
             showAdminAlert('manageAlert', '✅ துஆ நீக்கப்பட்டது. எல்லோருக்கும் நீங்க Publish செய்யவும்.', 'success');
             renderManageDuas();
             updateAdminStats();
@@ -3963,9 +4134,16 @@ html.dark .ai-status.err { color: #FF9C8B; }
 
         function updateAdminStats() {
             document.getElementById('totalDuas').textContent = duasData.length;
-            let totalSize = 0;
-            duasData.forEach(dua => { if (dua.image) totalSize += dua.image.length; });
-            document.getElementById('totalStorage').textContent = (totalSize / 1024).toFixed(1) + ' KB';
+            const out = document.getElementById('totalStorage');
+            const fmt = (bytes) => bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            let local = 0;
+            localCustomList.forEach(d => { if (d.image && String(d.image).startsWith('data:')) local += Math.round(String(d.image).length * 0.75); });
+            out.textContent = fmt(local) + ' (phone-ல் மட்டும்)';
+            if (navigator.storage && navigator.storage.estimate) {
+                navigator.storage.estimate().then(e => {
+                    if (e && e.usage) out.textContent = fmt(e.usage) + ' (இந்த app)';
+                }).catch(() => {});
+            }
         }
 
         // ---------- Backup / restore / CSV ----------
@@ -4372,6 +4550,28 @@ html.dark .ai-status.err { color: #FF9C8B; }
             pubMsg('⚠️ GitHub-ல் கோப்பு சேமிக்கப்பட்டது, ஆனால் Pages இன்னும் புதுப்பிக்கவில்லை. 5 நிமிடம் கழித்து மற்ற phone-ல் "மீண்டும் சோதி" அழுத்துங்கள். அப்போதும் வரவில்லை என்றால் GitHub → உங்கள் repo → Actions-ல் "pages build" முடிந்ததா என்று பாருங்கள்.', 'warn');
         }
 
+
+        // remove all the built-in sample duas in one go (only the editor's own duas stay)
+        async function removeSampleDuas() {
+            const present = [...BUILTIN_IDS].filter(id => duasData.some(d => String(d.id) === id));
+            if (!present.length) return;
+            if (!confirm(`${present.length} மாதிரித் துஆக்களையும் நீக்கவா?\n\nஉங்கள் சொந்த துஆக்கள் அப்படியே இருக்கும். எல்லோருக்கும் மாற Publish செய்ய வேண்டும்.`)) return;
+            const backupDeleted = deletedDuaIds.slice();
+            const backupFavs = favorites.slice();
+            present.forEach(id => { if (!deletedDuaIds.includes(id)) deletedDuaIds.push(id); });
+            favorites = favorites.filter(f => !present.includes(String(f)));
+            mergeLibrary();
+            if (!(await saveDuas())) {
+                deletedDuaIds = backupDeleted; favorites = backupFavs; mergeLibrary();
+                showAdminAlert('manageAlert', '❌ நீக்க முடியவில்லை (storage error)', 'error');
+                return;
+            }
+            safeSetItem('favorites', JSON.stringify(favorites));
+            showAdminAlert('manageAlert', `✅ ${present.length} மாதிரித் துஆக்கள் நீக்கப்பட்டன. எல்லோருக்கும் மாற Backup tab-ல் Publish செய்யவும்.`, 'success');
+            refreshAll();
+            renderManageDuas();
+        }
+
         // ---------- Publish: put duas on GitHub so everyone using the app sees them ----------
         function ghHeaders(token, json) {
             const h = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' };
@@ -4428,6 +4628,29 @@ html.dark .ai-status.err { color: #FF9C8B; }
             return lib && Array.isArray(lib.duas) ? lib : null;
         }
 
+        // small preview picture (about 360px wide) so the Home screen loads fast
+        function makeThumbBase64(src) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onerror = () => resolve(null);
+                img.onload = () => {
+                    try {
+                        const scale = Math.min(1, 360 / (img.naturalWidth || 360));
+                        const w = Math.max(1, Math.round((img.naturalWidth || 360) * scale));
+                        const h = Math.max(1, Math.round((img.naturalHeight || 360) * scale));
+                        const c = document.createElement('canvas');
+                        c.width = w; c.height = h;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const url = c.toDataURL('image/jpeg', 0.78);
+                        resolve(url.split(',')[1] || null);
+                    } catch (_) { resolve(null); }
+                };
+                img.src = src;
+            });
+        }
+
         async function publishToGitHub() {
             if (!adminAuthenticated) {
                 pubMsg('❌ முதலில் Admin PIN உள்ளிடவும்', 'error');
@@ -4466,12 +4689,16 @@ html.dark .ai-status.err { color: #FF9C8B; }
                         const id = String(r.id);
                         if (!publishedMap[id]) publishedMap[id] = r.image;
                         if (have.has(id) || deletedDuaIds.includes(id)) return;   // deleted here on purpose
+                        if (r.thumb) publishedThumbs[id] = r.thumb;
                         items.push({ id: r.id, title: r.title, category: r.category, description: r.description || '', image: r.image, remote: true });
                     });
                     liveRemoved = (live.removedBuiltin || []).map(String);
                     liveCategories = Array.isArray(live.categories) ? live.categories : [];
                 }
-                const myCategories = categories.filter(c => !c.system && c.id !== 'all').map(c => ({ id: c.id, name: c.name, icon: c.icon }));
+                const ownsList = localStorage.getItem('allCategories') !== null;
+                const myCategories = (live && live.categoriesFull && !ownsList)
+                    ? []                                   // this phone never edited categories: keep the published list
+                    : categories.filter(c => c.id !== 'all').map(c => ({ id: c.id, name: c.name, icon: c.icon }));
                 const extOf = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/svg+xml': 'svg' };
 
                 // 1) upload pictures that are not online yet
@@ -4487,15 +4714,33 @@ html.dark .ai-status.err { color: #FF9C8B; }
                     safeSetItem('publishedMap', JSON.stringify(publishedMap));
                 }
 
+                // 1b) small preview pictures (new duas, and older ones that have none yet)
+                const needThumb = items.filter(d => publishedMap[String(d.id)] && !publishedThumbs[String(d.id)] && !String(d.image).startsWith('data:svg'));
+                let tdone = 0;
+                for (const d of needThumb) {
+                    pubMsg(`⏳ சிறு படங்கள் தயாரிக்கிறது (${++tdone}/${needThumb.length})...`, 'info');
+                    const src = String(d.image).startsWith('data:') ? d.image : publishedMap[String(d.id)];
+                    const b64 = await makeThumbBase64(src);
+                    if (!b64) continue;
+                    const tpath = `data/img/${d.id}_t.jpg`;
+                    try {
+                        await ghPutFile(repo, token, tpath, b64, 'Add dua preview');
+                        publishedThumbs[String(d.id)] = tpath;
+                        safeSetItem('publishedThumbs', JSON.stringify(publishedThumbs));
+                    } catch (_) {}
+                }
+
                 // 2) the list itself (written last, so it only mentions pictures that exist)
                 pubMsg('⏳ துஆ பட்டியலை வெளியிடுகிறது...', 'info');
                 const lib = {
                     version: 1,
                     updated: new Date().toISOString(),
-                    categories: liveCategories.filter(c => c && c.id && !myCategories.some(x => x.id === c.id)).concat(myCategories),
+                    categoriesFull: true,
+                    categories: liveCategories.filter(c => c && c.id && !myCategories.some(x => x.id === c.id) && !deletedCategoryIds.includes(String(c.id))).concat(myCategories),
                     removedBuiltin: [...new Set(deletedDuaIds.filter(id => BUILTIN_IDS.has(String(id))).concat(liveRemoved))],
                     duas: items.filter(d => publishedMap[String(d.id)]).map(d => ({
-                        id: d.id, title: d.title, category: d.category, description: d.description, image: publishedMap[String(d.id)]
+                        id: d.id, title: d.title, category: d.category, description: d.description, image: publishedMap[String(d.id)],
+                        thumb: publishedThumbs[String(d.id)] || undefined
                     }))
                 };
                 await ghPutFile(repo, token, 'data/duas.json', utf8ToBase64(JSON.stringify(lib, null, 1)), 'Publish duas');
@@ -4507,9 +4752,11 @@ html.dark .ai-status.err { color: #FF9C8B; }
                 for (const id of Object.keys(publishedMap)) {
                     if (keep.has(id)) continue;
                     try { await ghDeleteFile(repo, token, publishedMap[id], 'Remove dua poster'); } catch (_) {}
+                    if (publishedThumbs[id]) { try { await ghDeleteFile(repo, token, publishedThumbs[id], 'Remove dua preview'); } catch (_) {} delete publishedThumbs[id]; }
                     delete publishedMap[id];
                 }
                 safeSetItem('publishedMap', JSON.stringify(publishedMap));
+                safeSetItem('publishedThumbs', JSON.stringify(publishedThumbs));
 
                 pubMsg(`✅ GitHub-ல் சேமிக்கப்பட்டது (${lib.duas.length} துஆ). GitHub Pages புதுப்பிப்பதை சோதிக்கிறது...`, 'info');
                 verifyPublished(lib);
